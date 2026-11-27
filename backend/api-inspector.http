@@ -1,0 +1,13 @@
+@api_inspector_HostAddress = http://localhost:5299
+
+POST {{api_inspector_HostAddress}}/api/requests
+Content-Type: application/json
+
+{
+    "url": "https://jsonplaceholder.typicode.com/users",
+    "method": "GET",
+    "headers": {
+        "Accept": "application/json"
+    },
+    "body": null
+}
