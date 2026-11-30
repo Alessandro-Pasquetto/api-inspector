@@ -1,5 +1,7 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿
+using Microsoft.AspNetCore.Mvc;
 using api_inspector.Models;
+using api_inspector.Services;
 
 namespace api_inspector.Controllers;
 
@@ -7,9 +9,19 @@ namespace api_inspector.Controllers;
 [Route("api/requests")]
 public class RequestController : ControllerBase
 {
-    [HttpPost]
-    public IActionResult SendRequest([FromBody] ApiRequest request)
+    private readonly RequestService _requestService;
+
+    public RequestController(RequestService requestService)
     {
-        return Ok(request);
+        _requestService = requestService;
+    }
+
+    [HttpPost]
+    public async Task<ActionResult<ApiResponse>> SendRequest(
+        [FromBody] ApiRequest request)
+    {
+        var response = await _requestService.SendAsync(request);
+
+        return Ok(response);
     }
 }
