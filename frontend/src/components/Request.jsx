@@ -20,12 +20,33 @@ function handleTab(event) {
   }
 }
 
-function Request() {
+function Request({onResponse}) {
   const [method, setMethod] = useState('GET')
   const [url, setUrl] = useState('')
   const [headers, setHeaders] = useState('')
   const [body, setBody] = useState('')
   const [activeTab, setActiveTab] = useState('Headers')
+
+  async function sendRequest() {
+    const request = {
+      url,
+      method,
+      headers: headers ? JSON.parse(headers) : {},
+      body: body || null
+    }
+
+    const response = await fetch('https://localhost:7094/api/requests', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(request)
+    })
+
+    const data = await response.json()
+
+    onResponse(data)
+  }
 
   return (
     <section className="request-section">
@@ -50,7 +71,7 @@ function Request() {
           onChange={(event) => setUrl(event.target.value)}
         />
 
-        <button type="button">Send</button>
+        <button type="button" onClick={sendRequest}>Send</button>
       </div>
 
       <div className="request-tabs">

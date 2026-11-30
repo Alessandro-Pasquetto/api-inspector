@@ -1,4 +1,5 @@
 
+import { useState } from 'react'
 import './App.css'
 
 import History from './components/History'
@@ -6,6 +7,8 @@ import Request from './components/Request'
 import Response from './components/Response'
 
 function App() {
+  const [response, setResponse] = useState(null)
+  
   return (
     <div className="app">
       <header className="app-header">
@@ -16,8 +19,8 @@ function App() {
         <History />
 
         <main className="main-content">
-          <Request />
-          <Response />
+          <Request onResponse={setResponse} />
+          <Response response={response} />
         </main>
       </div>
     </div>
