@@ -1,5 +1,7 @@
 ﻿
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using api_inspector.Data;
 using api_inspector.Models;
 using api_inspector.Services;
 
@@ -10,10 +12,14 @@ namespace api_inspector.Controllers;
 public class RequestController : ControllerBase
 {
     private readonly RequestService _requestService;
+    private readonly AppDbContext _dbContext;
 
-    public RequestController(RequestService requestService)
+    public RequestController(
+        RequestService requestService,
+        AppDbContext dbContext)
     {
         _requestService = requestService;
+        _dbContext = dbContext;
     }
 
     [HttpPost]
@@ -24,4 +30,5 @@ public class RequestController : ControllerBase
 
         return Ok(response);
     }
+    
 }

@@ -20,7 +20,7 @@ function handleTab(event) {
   }
 }
 
-function Request({onResponse}) {
+function Request({ onResponse, onRequestSent }) {
   const [method, setMethod] = useState('GET')
   const [url, setUrl] = useState('')
   const [headers, setHeaders] = useState('')
@@ -46,6 +46,7 @@ function Request({onResponse}) {
     const data = await response.json()
 
     onResponse(data)
+    onRequestSent()
   }
 
   return (

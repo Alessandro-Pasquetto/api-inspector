@@ -13,6 +13,7 @@ A web application for sending HTTP requests and inspecting API responses.
 **Backend**
 - C#
 - ASP.NET Core
+- Entity Framework Core
 
 **Database**
-- PostgreSQL (planned)
+- PostgreSQL

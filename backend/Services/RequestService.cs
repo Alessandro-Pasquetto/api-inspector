@@ -1,4 +1,7 @@
-﻿using System.Diagnostics;
+﻿
+using System.Diagnostics;
+using System.Text.Json;
+using api_inspector.Data;
 using api_inspector.Models;
 
 namespace api_inspector.Services
@@ -6,10 +9,14 @@ namespace api_inspector.Services
     public class RequestService
     {
         private readonly IHttpClientFactory _httpClientFactory;
+        private readonly AppDbContext _dbContext;
 
-        public RequestService(IHttpClientFactory httpClientFactory)
+        public RequestService(
+            IHttpClientFactory httpClientFactory,
+            AppDbContext dbContext)
         {
             _httpClientFactory = httpClientFactory;
+            _dbContext = dbContext;
         }
 
         public async Task<ApiResponse> SendAsync(ApiRequest request)
@@ -26,14 +33,37 @@ namespace api_inspector.Services
 
             stopwatch.Stop();
 
-            return new ApiResponse
+            var responseHeaders = GetResponseHeaders(httpResponse);
+
+            var apiResponse = new ApiResponse
             {
                 StatusCode = (int)httpResponse.StatusCode,
                 ReasonPhrase = httpResponse.ReasonPhrase,
                 DurationMs = stopwatch.ElapsedMilliseconds,
-                Headers = GetResponseHeaders(httpResponse),
+                Headers = responseHeaders,
                 Body = responseBody
             };
+
+            var history = new RequestHistory
+            {
+                Url = request.Url,
+                Method = request.Method,
+                RequestHeaders = JsonSerializer.Serialize(request.Headers),
+                RequestBody = request.Body,
+
+                StatusCode = apiResponse.StatusCode,
+                ReasonPhrase = apiResponse.ReasonPhrase,
+                DurationMs = apiResponse.DurationMs,
+                ResponseHeaders = JsonSerializer.Serialize(apiResponse.Headers),
+                ResponseBody = apiResponse.Body,
+
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _dbContext.RequestHistory.Add(history);
+            await _dbContext.SaveChangesAsync();
+
+            return apiResponse;
         }
 
         private HttpRequestMessage CreateHttpRequest(ApiRequest request)

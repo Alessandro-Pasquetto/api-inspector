@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 
 import History from './components/History'
@@ -8,7 +8,28 @@ import Response from './components/Response'
 
 function App() {
   const [response, setResponse] = useState(null)
-  
+  const [history, setHistory] = useState([])
+  const [refreshHistory, setRefreshHistory] = useState(0)
+
+  useEffect(() => {
+    async function fetchHistory() {
+      try {
+        const result = await fetch('https://localhost:7094/api/history')
+
+        if (!result.ok) {
+          throw new Error('Failed to retrieve history')
+        }
+
+        const data = await result.json()
+        setHistory(data)
+      } catch (error) {
+        console.error('Error fetching history:', error)
+      }
+    }
+
+    fetchHistory()
+  }, [refreshHistory])
+
   return (
     <div className="app">
       <header className="app-header">
@@ -16,10 +37,13 @@ function App() {
       </header>
 
       <div className="app-container">
-        <History />
+        <History history={history} />
 
         <main className="main-content">
-          <Request onResponse={setResponse} />
+          <Request
+            onResponse={setResponse}
+            onRequestSent={() => setRefreshHistory(prev => prev + 1)}
+          />
           <Response response={response} />
         </main>
       </div>

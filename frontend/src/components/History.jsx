@@ -1,5 +1,5 @@
 
-function History() {
+function History({ history }) {
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
@@ -7,7 +7,17 @@ function History() {
       </div>
 
       <div className="history-list">
-        <p>No requests yet</p>
+        {history.length === 0 ? (
+          <p>No requests yet</p>
+        ) : (
+          history.map((request) => (
+            <div className="history-item" key={request.id}>
+              <span className="history-method">{request.method}</span>
+              <span className="history-url">{request.url}</span>
+              <span className="history-status">{request.statusCode}</span>
+            </div>
+          ))
+        )}
       </div>
     </aside>
   )
