@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
-import History from './components/History'
-import Request from './components/Request'
-import Response from './components/Response'
+import History from './components/history/History'
+import Request from './components/request/Request'
+import Response from './components/response/Response'
 
 function App() {
   const [response, setResponse] = useState(null)

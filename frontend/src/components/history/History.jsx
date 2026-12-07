@@ -1,3 +1,6 @@
+
+import './History.css'
+
 function History({ history, onClear, onDelete }) {
   const handleClear = async () => {
     try {

@@ -1,0 +1,92 @@
+
+/* Response section */
+
+.response-section {
+  background-color: #ffffff;
+  border: 1px solid #dfe3e8;
+  border-radius: 8px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.response-section h2 {
+  margin: 0 0 20px;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+/* Response content */
+
+.response-content {
+  min-height: 180px;
+  padding: 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 5px;
+  background-color: #fafafa;
+  color: #8a929e;
+  font-size: 14px;
+}
+
+.response-content pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+/* Response metadata */
+
+.response-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.status-badge {
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-badge.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status-badge.other {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.response-duration {
+  font-size: 13px;
+  color: #888;
+}
+
+/* Response tabs */
+
+.response-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 15px;
+}
+
+/* Responsive layout */
+
+@media (max-width: 600px) {
+  .response-section {
+    padding: 16px;
+  }
+}

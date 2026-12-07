@@ -1,5 +1,6 @@
 
 import { useState } from 'react'
+import './Response.css'
 
 function Response({ response }) {
   const [activeTab, setActiveTab] = useState('Body')
