@@ -23,4 +23,24 @@ public class HistoryController : ControllerBase
 
         return Ok(history);
     }
+
+    [HttpDelete]
+    public async Task<IActionResult> DeleteAllHistory()
+    {
+        await _historyService.DeleteAllAsync();
+
+        return NoContent();
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteHistory(int id)
+    {
+        var deleted = await _historyService.DeleteAsync(id);
+
+        if (!deleted)
+            return NotFound();
+
+        return NoContent();
+    }
+
 }

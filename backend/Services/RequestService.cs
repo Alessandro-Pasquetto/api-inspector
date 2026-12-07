@@ -18,7 +18,7 @@ namespace api_inspector.Services
             _httpClientFactory = httpClientFactory;
             _dbContext = dbContext;
         }
-
+        
         public async Task<ApiResponse> SendAsync(ApiRequest request)
         {
             using var httpRequest = CreateHttpRequest(request);
@@ -29,39 +29,17 @@ namespace api_inspector.Services
 
             using var httpResponse = await httpClient.SendAsync(httpRequest);
 
-            var responseBody = await httpResponse.Content.ReadAsStringAsync();
+            var responseBody = await ReadResponseBodyAsync(httpResponse);
 
             stopwatch.Stop();
 
-            var responseHeaders = GetResponseHeaders(httpResponse);
+            var apiResponse = CreateApiResponse(
+                httpResponse,
+                responseBody,
+                stopwatch.ElapsedMilliseconds
+            );
 
-            var apiResponse = new ApiResponse
-            {
-                StatusCode = (int)httpResponse.StatusCode,
-                ReasonPhrase = httpResponse.ReasonPhrase,
-                DurationMs = stopwatch.ElapsedMilliseconds,
-                Headers = responseHeaders,
-                Body = responseBody
-            };
-
-            var history = new RequestHistory
-            {
-                Url = request.Url,
-                Method = request.Method,
-                RequestHeaders = JsonSerializer.Serialize(request.Headers),
-                RequestBody = request.Body,
-
-                StatusCode = apiResponse.StatusCode,
-                ReasonPhrase = apiResponse.ReasonPhrase,
-                DurationMs = apiResponse.DurationMs,
-                ResponseHeaders = JsonSerializer.Serialize(apiResponse.Headers),
-                ResponseBody = apiResponse.Body,
-
-                CreatedAt = DateTime.UtcNow
-            };
-
-            _dbContext.RequestHistory.Add(history);
-            await _dbContext.SaveChangesAsync();
+            await SaveHistoryAsync(request, apiResponse);
 
             return apiResponse;
         }
@@ -92,6 +70,52 @@ namespace api_inspector.Services
             return httpRequest;
         }
 
+        private async Task<string> ReadResponseBodyAsync(HttpResponseMessage response)
+        {
+            var contentType = response.Content.Headers.ContentType?.MediaType;
+
+            if (IsTextualContent(contentType))
+            {
+                return await response.Content.ReadAsStringAsync();
+            }
+
+            var responseBytes = await response.Content.ReadAsByteArrayAsync();
+
+            return $"[Binary content: {contentType ?? "unknown"}, {responseBytes.Length} bytes]";
+        }
+
+        private bool IsTextualContent(string? contentType)
+        {
+            if (string.IsNullOrEmpty(contentType))
+                return false;
+
+            const StringComparison comparison = StringComparison.OrdinalIgnoreCase;
+
+            return contentType.StartsWith("text/", comparison)
+                || contentType.Equals("application/json", comparison)
+                || contentType.EndsWith("+json", comparison)
+                || contentType.Equals("application/xml", comparison)
+                || contentType.EndsWith("+xml", comparison)
+                || contentType.Equals("application/javascript", comparison)
+                || contentType.Equals("application/x-www-form-urlencoded", comparison)
+                || contentType.Equals("application/graphql", comparison);
+        }
+
+        private ApiResponse CreateApiResponse(
+            HttpResponseMessage response,
+            string responseBody,
+            long durationMs)
+        {
+            return new ApiResponse
+            {
+                StatusCode = (int)response.StatusCode,
+                ReasonPhrase = response.ReasonPhrase,
+                DurationMs = durationMs,
+                Headers = GetResponseHeaders(response),
+                Body = responseBody
+            };
+        }
+
         private Dictionary<string, string> GetResponseHeaders(HttpResponseMessage response)
         {
             var headers = new Dictionary<string, string>();
@@ -107,6 +131,28 @@ namespace api_inspector.Services
             }
 
             return headers;
+        }
+
+        private async Task SaveHistoryAsync(ApiRequest request, ApiResponse response)
+        {
+            var history = new RequestHistory
+            {
+                Url = request.Url,
+                Method = request.Method,
+                RequestHeaders = JsonSerializer.Serialize(request.Headers),
+                RequestBody = request.Body,
+
+                StatusCode = response.StatusCode,
+                ReasonPhrase = response.ReasonPhrase,
+                DurationMs = response.DurationMs,
+                ResponseHeaders = JsonSerializer.Serialize(response.Headers),
+                ResponseBody = response.Body,
+
+                CreatedAt = DateTime.UtcNow
+            };
+
+            _dbContext.RequestHistory.Add(history);
+            await _dbContext.SaveChangesAsync();
         }
     }
 }

@@ -1,3 +1,4 @@
+
 /* Layout principale */
 
 #root {
@@ -52,6 +53,9 @@
 }
 
 .sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   padding: 20px;
   border-bottom: 1px solid #e5e7eb;
 }
@@ -61,6 +65,23 @@
   font-size: 16px;
   font-weight: 600;
 }
+
+/* Clear history */
+
+.clear-history {
+  background: none;
+  border: none;
+  color: #888;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.clear-history:hover {
+  color: #dc2626;
+}
+
+/* History list */
 
 .history-list {
   display: flex;
@@ -91,6 +112,7 @@
 
 .history-url {
   flex: 1;
+  min-width: 0;
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -99,6 +121,32 @@
 .history-status {
   flex-shrink: 0;
   font-size: 12px;
+}
+
+/* Delete history item */
+
+.history-item-actions {
+  visibility: hidden;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.history-item:hover .history-item-actions {
+  visibility: visible;
+}
+
+.delete-history {
+  background: none;
+  border: none;
+  color: #888;
+  cursor: pointer;
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 6px;
+}
+
+.delete-history:hover {
+  color: #dc2626;
 }
 
 /* Area principale */
@@ -307,6 +355,62 @@
   font-size: 14px;
 }
 
+/* Response info */
+
+.response-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.status-badge {
+  padding: 5px 10px;
+  border-radius: 5px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.status-badge.success {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.status-badge.error {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.status-badge.other {
+  background: #e5e7eb;
+  color: #374151;
+}
+
+.response-duration {
+  font-size: 13px;
+  color: #888;
+}
+
+/* Response tabs */
+
+.response-tabs {
+  display: flex;
+  gap: 8px;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 15px;
+}
+
+.response-content pre {
+  margin: 0;
+  padding: 16px;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
 /* Responsive */
 
 @media (max-width: 900px) {
@@ -359,56 +463,4 @@
     gap: 16px;
     overflow-x: auto;
   }
-}
-
-.response-info {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 20px;
-}
-
-.status-badge {
-  padding: 5px 10px;
-  border-radius: 5px;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.status-badge.success {
-  background: #dcfce7;
-  color: #166534;
-}
-
-.status-badge.error {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.status-badge.other {
-  background: #e5e7eb;
-  color: #374151;
-}
-
-.response-duration {
-  font-size: 13px;
-  color: #888;
-}
-
-.response-tabs {
-  display: flex;
-  gap: 8px;
-  border-bottom: 1px solid #ddd;
-  margin-bottom: 15px;
-}
-
-.response-content pre {
-  margin: 0;
-  padding: 16px;
-  overflow-x: auto;
-  white-space: pre-wrap;
-  word-break: break-word;
-  font-family: Consolas, monospace;
-  font-size: 13px;
-  line-height: 1.6;
 }

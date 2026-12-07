@@ -20,4 +20,24 @@ public class HistoryService
             .OrderByDescending(r => r.CreatedAt)
             .ToListAsync();
     }
+
+    public async Task DeleteAllAsync()
+    {
+        await _dbContext.RequestHistory.ExecuteDeleteAsync();
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var request = await _dbContext.RequestHistory.FindAsync(id);
+
+        if (request == null)
+            return false;
+
+        _dbContext.RequestHistory.Remove(request);
+
+        await _dbContext.SaveChangesAsync();
+
+        return true;
+    }
+
 }

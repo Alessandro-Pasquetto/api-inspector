@@ -37,7 +37,11 @@ function App() {
       </header>
 
       <div className="app-container">
-        <History history={history} />
+        <History
+          history={history}
+          onClear={() => setHistory([])}
+          onDelete={(id) => setHistory(prev => prev.filter(request => request.id !== id))}
+        />
 
         <main className="main-content">
           <Request
