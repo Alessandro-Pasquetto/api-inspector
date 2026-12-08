@@ -7,9 +7,45 @@ import Request from './components/request/Request'
 import Response from './components/response/Response'
 
 function App() {
+  const [method, setMethod] = useState('GET')
+  const [url, setUrl] = useState('')
+  const [headers, setHeaders] = useState('{\n  \n}')
+  const [body, setBody] = useState('{\n  \n}')
   const [response, setResponse] = useState(null)
   const [history, setHistory] = useState([])
   const [refreshHistory, setRefreshHistory] = useState(0)
+
+  const handleClearRequest = () => {
+    setMethod('GET')
+    setUrl('')
+    setHeaders('{\n  \n}')
+    setBody('{\n  \n}')
+    setResponse(null)
+  }
+
+  const handleSelectHistory = (request) => {
+    setMethod(request.method)
+    setUrl(request.url)
+
+    const parsedHeaders = JSON.parse(request.requestHeaders || '{}')
+
+    setHeaders(
+      Object.keys(parsedHeaders).length === 0
+        ? '{\n  \n}'
+        : JSON.stringify(parsedHeaders, null, 2)
+    )
+    setBody(request.requestBody || '{\n  \n}')
+
+    setResponse({
+      statusCode: request.statusCode,
+      reasonPhrase: request.reasonPhrase,
+      durationMs: request.durationMs,
+      headers: request.responseHeaders
+        ? JSON.parse(request.responseHeaders)
+        : {},
+      body: request.responseBody
+    })
+  }
 
   useEffect(() => {
     async function fetchHistory() {
@@ -41,12 +77,22 @@ function App() {
           history={history}
           onClear={() => setHistory([])}
           onDelete={(id) => setHistory(prev => prev.filter(request => request.id !== id))}
+          onSelect={handleSelectHistory}
         />
 
         <main className="main-content">
           <Request
+            method={method}
+            setMethod={setMethod}
+            url={url}
+            setUrl={setUrl}
+            headers={headers}
+            setHeaders={setHeaders}
+            body={body}
+            setBody={setBody}
             onResponse={setResponse}
             onRequestSent={() => setRefreshHistory(prev => prev + 1)}
+            onClearRequest={handleClearRequest}
           />
           <Response response={response} />
         </main>

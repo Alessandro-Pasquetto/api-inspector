@@ -69,7 +69,7 @@ namespace api_inspector.Services
 
             return httpRequest;
         }
-
+        
         private async Task<string> ReadResponseBodyAsync(HttpResponseMessage response)
         {
             var contentType = response.Content.Headers.ContentType?.MediaType;
@@ -80,6 +80,13 @@ namespace api_inspector.Services
             }
 
             var responseBytes = await response.Content.ReadAsByteArrayAsync();
+
+            if (contentType?.StartsWith("image/", StringComparison.OrdinalIgnoreCase) == true)
+            {
+                var base64 = Convert.ToBase64String(responseBytes);
+
+                return $"data:{contentType};base64,{base64}";
+            }
 
             return $"[Binary content: {contentType ?? "unknown"}, {responseBytes.Length} bytes]";
         }

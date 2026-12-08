@@ -15,6 +15,10 @@ function Response({ response }) {
     }
   }
 
+  function isImage(body) {
+    return body?.startsWith('data:image/')
+  }
+
   if (!response) {
     return (
       <section className="response-section">
@@ -69,9 +73,17 @@ function Response({ response }) {
         )}
 
         {activeTab === 'Body' && (
-          <pre>
-            {formatBody(response.body) || 'No response body'}
-          </pre>
+          isImage(response.body) ? (
+            <img
+              src={response.body}
+              alt="API response"
+              className="response-image"
+            />
+          ) : (
+            <pre>
+              {formatBody(response.body) || 'No response body'}
+            </pre>
+          )
         )}
       </div>
     </section>

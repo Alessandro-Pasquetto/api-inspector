@@ -21,19 +21,27 @@ function handleTab(event) {
   }
 }
 
-function Request({ onResponse, onRequestSent }) {
-  const [method, setMethod] = useState('GET')
-  const [url, setUrl] = useState('')
-  const [headers, setHeaders] = useState('')
-  const [body, setBody] = useState('')
+function Request({
+  method,
+  setMethod,
+  url,
+  setUrl,
+  headers,
+  setHeaders,
+  body,
+  setBody,
+  onResponse,
+  onRequestSent,
+  onClearRequest
+}) {
   const [activeTab, setActiveTab] = useState('Headers')
 
   async function sendRequest() {
     const request = {
       url,
       method,
-      headers: headers ? JSON.parse(headers) : {},
-      body: body || null
+      headers: headers.trim() ? JSON.parse(headers) : {},
+      body: body.trim() && body.trim() !== '{\n  \n}' ? body : null
     }
 
     const response = await fetch('https://localhost:7094/api/requests', {
@@ -52,7 +60,12 @@ function Request({ onResponse, onRequestSent }) {
 
   return (
     <section className="request-section">
-      <h2>Request</h2>
+      <div className="request-header">
+        <h2>Request</h2>
+        <button type="button" onClick={onClearRequest}>
+          Clear
+        </button>
+      </div>
 
       <div className="request-url">
         <select
@@ -93,7 +106,6 @@ function Request({ onResponse, onRequestSent }) {
         <div className="editor-section">
           <h3>Headers</h3>
           <textarea
-            placeholder={'{\n  "Accept": "application/json"\n}'}
             spellCheck="false"
             value={headers}
             onChange={(event) => setHeaders(event.target.value)}
@@ -106,7 +118,6 @@ function Request({ onResponse, onRequestSent }) {
         <div className="editor-section">
           <h3>Body</h3>
           <textarea
-            placeholder={'{\n  \n}'}
             spellCheck="false"
             value={body}
             onChange={(event) => setBody(event.target.value)}

@@ -1,7 +1,7 @@
 
 import './History.css'
 
-function History({ history, onClear, onDelete }) {
+function History({ history, onClear, onDelete, onSelect }) {
   const handleClear = async () => {
     try {
       const response = await fetch('https://localhost:7094/api/history', {
@@ -55,7 +55,11 @@ function History({ history, onClear, onDelete }) {
           <p>No requests yet</p>
         ) : (
           history.map((request) => (
-            <div className="history-item" key={request.id}>
+            <div
+              className="history-item"
+              key={request.id}
+              onClick={() => onSelect(request)}
+            >
               <span className="history-method">{request.method}</span>
               <span className="history-url">{request.url}</span>
               <span className="history-status">{request.statusCode}</span>
@@ -63,7 +67,10 @@ function History({ history, onClear, onDelete }) {
               <div className="history-item-actions">
                 <button
                   className="delete-history"
-                  onClick={() => handleDelete(request.id)}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    handleDelete(request.id)
+                  }}
                   title="Delete request"
                 >
                   ×
