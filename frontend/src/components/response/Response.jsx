@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import './Response.css'
 
@@ -48,7 +47,7 @@ function Response({ response }) {
         </span>
 
         <span className="response-duration">
-          {response.durationMs} ms
+          Total: {response.durationMs} ms
         </span>
       </div>
 
@@ -86,7 +85,51 @@ function Response({ response }) {
           )
         )}
       </div>
+
+      {response.redirects?.length > 0 && (
+        <div className="redirect-history">
+          <h3>Redirect history ({response.redirects.length})</h3>
+
+          {response.redirects.map((step, index) => (
+            <RedirectItem key={index} step={step} />
+          ))}
+        </div>
+      )}
     </section>
+  )
+}
+
+function RedirectItem({ step }) {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div className="redirect-item">
+      <button
+        type="button"
+        className="redirect-summary"
+        onClick={() => setOpen(!open)}
+      >
+        <span className="redirect-status">{step.statusCode}</span>
+        <span className="redirect-method">{step.method}</span>
+        <span className="redirect-url">{step.url}</span>
+        <span className="redirect-duration">{step.durationMs} ms</span>
+        <span className="redirect-toggle">{open ? '−' : '+'}</span>
+      </button>
+
+      {open && (
+        <div className="redirect-details">
+          <h4>Headers</h4>
+          <pre>{JSON.stringify(step.headers, null, 2)}</pre>
+
+          {step.body && (
+            <>
+              <h4>Body</h4>
+              <pre>{step.body}</pre>
+            </>
+          )}
+        </div>
+      )}
+    </div>
   )
 }
 

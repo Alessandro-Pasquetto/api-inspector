@@ -43,6 +43,9 @@ namespace api_inspector.Migrations
                     b.Property<string>("ReasonPhrase")
                         .HasColumnType("text");
 
+                    b.Property<string>("Redirects")
+                        .HasColumnType("text");
+
                     b.Property<string>("RequestBody")
                         .HasColumnType("text");
 

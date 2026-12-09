@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react'
 import './App.css'
 
@@ -43,7 +42,10 @@ function App() {
       headers: request.responseHeaders
         ? JSON.parse(request.responseHeaders)
         : {},
-      body: request.responseBody
+      body: request.responseBody,
+      redirects: request.redirects
+      ? JSON.parse(request.redirects)
+      : []
     })
   }
 

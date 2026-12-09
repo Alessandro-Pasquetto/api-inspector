@@ -1,4 +1,3 @@
-
 using api_inspector.Services;
 using api_inspector.Data;
 using Microsoft.EntityFrameworkCore;
@@ -6,7 +5,14 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllers();
-builder.Services.AddHttpClient();
+
+builder.Services.AddHttpClient("NoRedirect")
+    .ConfigurePrimaryHttpMessageHandler(() => new HttpClientHandler
+    {
+        AllowAutoRedirect = false,
+        UseCookies = false
+    });
+
 builder.Services.AddScoped<RequestService>();
 builder.Services.AddScoped<HistoryService>();
 

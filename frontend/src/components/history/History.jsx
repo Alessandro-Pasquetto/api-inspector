@@ -1,4 +1,3 @@
-
 import './History.css'
 
 function History({ history, onClear, onDelete, onSelect }) {

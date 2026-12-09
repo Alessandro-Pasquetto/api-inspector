@@ -1,5 +1,4 @@
-﻿
-using api_inspector.Data;
+﻿using api_inspector.Data;
 using api_inspector.Models;
 using Microsoft.EntityFrameworkCore;
 
