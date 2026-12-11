@@ -130,6 +130,7 @@ namespace api_inspector.Services
             if (body != null)
             {
                 httpRequest.Content = new StringContent(body);
+                httpRequest.Content.Headers.ContentType = null;
             }
 
             foreach (var header in headers)

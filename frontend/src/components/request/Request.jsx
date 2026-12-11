@@ -40,7 +40,7 @@ function Request({
       url,
       method,
       headers: headers.trim() ? JSON.parse(headers) : {},
-      body: body.trim() && body.trim() !== '{\n  \n}' ? body : null
+      body: body.trim() ? body : null
     }
 
     const response = await fetch('https://localhost:7094/api/requests', {
